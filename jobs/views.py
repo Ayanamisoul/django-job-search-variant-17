@@ -3,6 +3,7 @@
 from rest_framework import mixins, permissions, viewsets
 
 from .models import Application, Vacancy
+from .pagination import VacancyPagination
 from .serializers import ApplicationSerializer, VacancySerializer
 
 
@@ -12,6 +13,7 @@ class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Vacancy.objects.select_related("company")
     serializer_class = VacancySerializer
     permission_classes = (permissions.AllowAny,)
+    pagination_class = VacancyPagination
     lookup_value_regex = r"[0-9]+"
 
 
