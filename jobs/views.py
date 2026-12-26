@@ -1,7 +1,9 @@
 """DRF endpoints for vacancies and personal applications."""
 
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, permissions, viewsets
 
+from .filters import VacancyFilter
 from .models import Application, Vacancy
 from .pagination import VacancyPagination
 from .serializers import ApplicationSerializer, VacancySerializer
@@ -14,6 +16,8 @@ class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = VacancySerializer
     permission_classes = (permissions.AllowAny,)
     pagination_class = VacancyPagination
+    filter_backends = (DjangoFilterBackend,)
+    filterset_class = VacancyFilter
     lookup_value_regex = r"[0-9]+"
 
 
