@@ -2,6 +2,7 @@
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, permissions, viewsets
+from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 
 from .filters import VacancyFilter
@@ -21,6 +22,18 @@ class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_class = VacancyFilter
     search_fields = ("title",)
     lookup_value_regex = r"[0-9]+"
+
+    @action(detail=False)
+    def remote(self, request, *args, **kwargs):
+        """List open remote vacancies with the catalog's filters and pagination."""
+        return self.list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        """Narrow the remote collection before applying user-supplied filters."""
+        queryset = super().get_queryset()
+        if self.action == "remote":
+            return queryset.filter(remote=True, closed=False)
+        return queryset
 
 
 class ApplicationViewSet(
