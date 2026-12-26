@@ -1,0 +1,33 @@
+"""DRF endpoints for vacancies and personal applications."""
+
+from rest_framework import mixins, permissions, viewsets
+
+from .models import Application, Vacancy
+from .serializers import ApplicationSerializer, VacancySerializer
+
+
+class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
+    """Allow visitors to browse the catalog."""
+
+    queryset = Vacancy.objects.select_related("company")
+    serializer_class = VacancySerializer
+    permission_classes = (permissions.AllowAny,)
+    lookup_value_regex = r"[0-9]+"
+
+
+class ApplicationViewSet(
+    mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet,
+):
+    """Restrict the application list and deletion to the account owner."""
+
+    serializer_class = ApplicationSerializer
+    permission_classes = (permissions.IsAuthenticated,)
+    lookup_value_regex = r"[0-9]+"
+
+    def get_queryset(self):
+        """Use the authenticated user's reverse relationship."""
+        return Application.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        """Use the current session to set the owner."""
+        serializer.save(owner=self.request.user)
