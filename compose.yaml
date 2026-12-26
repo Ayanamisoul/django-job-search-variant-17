@@ -1,3 +1,5 @@
+name: jobsearch17
+
 services:
   web:
     build: .
