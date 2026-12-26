@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" data-type="software">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153a31">
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="software">
+    <meta name="description" content="Поиск вакансий по должности, зарплате, компании и формату работы.">
+    <title>{% block title %}Вакансии · Точка работы{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'jobs/catalog.css' %}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main">К основному содержимому</a>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="{% url 'catalog-home' %}">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Точка работы</span>
+            </a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="{% url 'catalog-home' %}"{% if request.resolver_match.url_name == 'catalog-home' %} aria-current="page"{% endif %}>Вакансии</a>
+                <a href="{% url 'catalog-applications' %}"{% if request.resolver_match.url_name == 'catalog-applications' %} aria-current="page"{% endif %}>Мои отклики</a>
+            </nav>
+            {% if user.is_authenticated %}
+                <form action="{% url 'catalog-logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="button button-outline" type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a class="button button-outline" href="{% url 'catalog-login' %}">Войти <span aria-hidden="true">↗</span></a>
+            {% endif %}
+        </div>
+    </header>
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <span>Точка работы</span>
+            <nav aria-label="Служебные ссылки">
+                <a href="{% url 'api-root' %}">REST API</a>
+                <a href="{% url 'admin:index' %}">Админка</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

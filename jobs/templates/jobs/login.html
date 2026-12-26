@@ -1,0 +1,22 @@
+{% extends "jobs/base.html" %}
+{% block title %}Вход · Точка работы{% endblock %}
+{% block content %}
+<div class="wrap inner-page login-page">
+    <section class="panel detail">
+        <h1>Вход в аккаунт</h1>
+        <form class="page-form" method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="field">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="button button-primary" type="submit">Войти</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -5,6 +5,8 @@ from django_filters import rest_framework as filters
 
 from .models import Vacancy
 
+VACANCY_SEARCH_FIELDS = ("title",)
+
 
 class SalaryCeilingForm(forms.Form):
     """Validate the standalone salary_max query parameter."""

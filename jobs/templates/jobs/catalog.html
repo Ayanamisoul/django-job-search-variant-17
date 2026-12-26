@@ -1,0 +1,121 @@
+{% extends "jobs/base.html" %}
+{% load humanize static %}
+{% block head %}<script src="{% static 'jobs/catalog.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy" data-enter>
+        <h1 id="hero-title">Найдите работу<br><em>по своим условиям</em></h1>
+        <p>Вакансии с открытой зарплатой и понятными требованиями к опыту.</p>
+        <div class="hero-search">
+            <label class="sr-only" for="search">Должность</label>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search" form="vacancy-filters" type="search" name="search" value="{{ selection.search }}" placeholder="Например, аналитик">
+            <button type="submit" form="vacancy-filters" class="button button-lime">Найти <span aria-hidden="true">→</span></button>
+        </div>
+    </div>
+    <picture class="hero-image">
+        <source media="(max-width: 720px)" srcset="{% static 'jobs/studio-small.webp' %}">
+        <img src="{% static 'jobs/studio.webp' %}" alt="" width="1440" height="810" fetchpriority="high">
+    </picture>
+</section>
+
+<section class="catalog wrap" id="results" aria-labelledby="results-title">
+    <div class="catalog-heading">
+        <div>
+            <h2 id="results-title">Каталог вакансий</h2>
+            <p class="muted">Найдено: {{ paginator.count }}</p>
+        </div>
+        <div class="sort-field">
+            <label for="sort">Сортировка</label>
+            <select id="sort" name="sort" form="vacancy-filters">
+                <option value="">По названию</option>
+                <option value="salary"{% if selection.sort == 'salary' %} selected{% endif %}>По зарплате</option>
+            </select>
+        </div>
+    </div>
+    <div class="catalog-layout">
+        <aside class="filter-panel" aria-labelledby="filter-title">
+            <div class="filter-heading">
+                <h3 id="filter-title">Фильтры</h3>
+                <a href="{% url 'catalog-home' %}#results">Сбросить</a>
+            </div>
+            <form method="get" action="{% url 'catalog-home' %}#results" id="vacancy-filters" class="filters">
+                <div class="field">
+                    <label for="company">Компания</label>
+                    <select id="company" name="company">
+                        <option value="">Все компании</option>
+                        {% for company in filters.form.company.field.queryset %}
+                        <option value="{{ company.pk }}"{% if selection.company == company.pk|stringformat:"s" %} selected{% endif %}>{{ company.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ filters.form.company.errors }}
+                </div>
+                <div class="field">
+                    <label for="remote">Формат работы</label>
+                    <select id="remote" name="remote">
+                        <option value="">Любой формат</option>
+                        <option value="true"{% if selection.remote == 'true' %} selected{% endif %}>Удалённо</option>
+                        <option value="false"{% if selection.remote == 'false' %} selected{% endif %}>В офисе</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="salary_min">Зарплата от, ₽</label>
+                    <input type="number" id="salary_min" name="salary_min" min="0" value="{{ selection.salary_min }}" placeholder="Любая">
+                    {{ filters.form.salary_min.errors }}
+                </div>
+                <div class="field">
+                    <label for="experience_max">Опыт до, лет</label>
+                    <input type="number" id="experience_max" name="experience_max" min="0" value="{{ selection.experience_max }}" placeholder="Любой">
+                    {{ filters.form.experience_max.errors }}
+                </div>
+                <label class="check-field" for="closed">
+                    <input type="checkbox" id="closed" name="closed" value="false"{% if selection.closed == 'false' %} checked{% endif %}>
+                    Только открытые
+                </label>
+                <button type="submit" class="button button-primary">Применить фильтры</button>
+            </form>
+        </aside>
+        <div class="results">
+            {% if vacancies %}
+            <ul class="job-grid" aria-label="Результаты поиска">
+                {% for vacancy in vacancies %}
+                <li class="job-card">
+                    <a class="job-link" href="{% url 'catalog-vacancy' vacancy.pk %}" aria-labelledby="job-{{ vacancy.pk }} company-{{ vacancy.pk }}">
+                        <div class="company-row">
+                            <span class="company-mark" data-company="{{ vacancy.company_id }}" aria-hidden="true">{{ vacancy.company.name|first }}</span>
+                            <span id="company-{{ vacancy.pk }}">{{ vacancy.company.name }}</span>
+                            {% if vacancy.closed %}<span class="tag tag-closed">Закрыта</span>{% endif %}
+                        </div>
+                        <h3 id="job-{{ vacancy.pk }}">{{ vacancy.title }}</h3>
+                        <p class="job-salary">{{ vacancy.salary|intcomma }} ₽</p>
+                        <div class="job-meta">
+                            <span class="tag">{% if vacancy.remote %}Удалённо{% else %}В офисе{% endif %}</span>
+                            <span class="tag">{% if vacancy.experience_years %}Опыт {{ vacancy.experience_years }} г.{% else %}Без опыта{% endif %}</span>
+                            <span class="job-arrow" aria-hidden="true">↗</span>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if is_paginated %}
+            <nav class="pagination" aria-label="Страницы каталога">
+                {% if page_obj.has_previous %}
+                <a class="button button-outline" href="{% querystring selection page=page_obj.previous_page_number %}#results">← Назад</a>
+                {% endif %}
+                <span>Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a class="button button-outline" href="{% querystring selection page=page_obj.next_page_number %}#results">Далее →</a>
+                {% endif %}
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="panel empty-state">
+                <h3>Вакансий не найдено</h3>
+                <p>Попробуйте изменить должность или убрать часть фильтров.</p>
+                <a class="button button-outline" href="{% url 'catalog-home' %}#results">Показать все вакансии</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

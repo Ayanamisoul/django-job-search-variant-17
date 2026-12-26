@@ -10,7 +10,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
-from .filters import SalaryCeilingForm, VacancyFilter
+from .filters import VACANCY_SEARCH_FIELDS, SalaryCeilingForm, VacancyFilter
 from .models import Application, Company, Vacancy
 from .pagination import VacancyPagination
 from .serializers import ApplicationSerializer, VacancySerializer
@@ -25,7 +25,7 @@ class VacancyViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     pagination_class = VacancyPagination
     filter_backends = (DjangoFilterBackend, SearchFilter)
     filterset_class = VacancyFilter
-    search_fields = ("title",)
+    search_fields = VACANCY_SEARCH_FIELDS
     lookup_value_regex = r"[0-9]+"
 
     def get_permissions(self):

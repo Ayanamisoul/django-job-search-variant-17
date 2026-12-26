@@ -1,0 +1,50 @@
+{% extends "jobs/base.html" %}
+{% load humanize %}
+{% block title %}{{ vacancy.title }} · {{ vacancy.company.name }}{% endblock %}
+{% block content %}
+<div class="wrap inner-page">
+    <a class="back-link" href="{% url 'catalog-home' %}#results">← К вакансиям</a>
+    <article class="panel detail">
+        <div class="company-row">
+            <span class="company-mark" data-company="{{ vacancy.company_id }}" aria-hidden="true">{{ vacancy.company.name|first }}</span>
+            <span>{{ vacancy.company.name }}</span>
+            {% if vacancy.closed %}<span class="tag tag-closed">Закрыта</span>{% endif %}
+        </div>
+        <h1>{{ vacancy.title }}</h1>
+        <p class="detail-salary">{{ vacancy.salary|intcomma }} ₽</p>
+        <div class="job-meta">
+            <span class="tag">{% if vacancy.remote %}Удалённо{% else %}В офисе{% endif %}</span>
+            <span class="tag">{% if vacancy.experience_years %}Опыт {{ vacancy.experience_years }} г.{% else %}Без опыта{% endif %}</span>
+        </div>
+    </article>
+    <section class="panel detail apply-panel" aria-labelledby="apply-title">
+        <h2 id="apply-title">Отклик на вакансию</h2>
+        {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+        {% if errors or user.is_authenticated and not vacancy.closed and not has_applied %}
+            {% if errors %}
+            <ul class="errorlist" role="alert" id="application-errors">
+                {% for errors_for_field in errors.values %}
+                    {% for error in errors_for_field %}<li>{{ error }}</li>{% endfor %}
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if not vacancy.closed %}
+            <form method="post" class="page-form">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="cover-letter">Сопроводительное письмо</label>
+                    <textarea id="cover-letter" name="cover_letter" rows="5" maxlength="4000" required placeholder="Расскажите о своём опыте и интересе к вакансии."{% if errors %} aria-describedby="application-errors"{% endif %}>{{ cover_letter }}</textarea>
+                </div>
+                <button class="button button-primary" type="submit">Отправить отклик</button>
+            </form>
+            {% endif %}
+        {% elif vacancy.closed %}
+            <p class="muted">Приём откликов завершён.</p>
+        {% elif has_applied %}
+            <a class="button button-outline" href="{% url 'catalog-applications' %}">Перейти к моим откликам →</a>
+        {% else %}
+            <a class="button button-primary" href="{% url 'catalog-login' %}?next={{ request.path|urlencode }}">Войти и откликнуться →</a>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

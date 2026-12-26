@@ -1,0 +1,32 @@
+{% extends "jobs/base.html" %}
+{% block title %}Мои отклики · Точка работы{% endblock %}
+{% block content %}
+<section class="wrap inner-page">
+    <a class="back-link" href="{% url 'catalog-home' %}#results">← К вакансиям</a>
+    <h1 class="page-title">Мои отклики</h1>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    <ul class="application-list">
+        {% for application in applications %}
+        <li class="panel application">
+            <div>
+                <div class="company-row">
+                    <span class="company-mark" data-company="{{ application.vacancy.company_id }}" aria-hidden="true">{{ application.vacancy.company.name|first }}</span>
+                    <span>{{ application.vacancy.company.name }}</span>
+                </div>
+                <h2><a href="{% url 'catalog-vacancy' application.vacancy_id %}">{{ application.vacancy.title }}</a></h2>
+                <p class="cover-letter">{{ application.cover_letter }}</p>
+            </div>
+            <form method="post" action="{% url 'catalog-withdraw' application.pk %}">
+                {% csrf_token %}
+                <button class="button button-outline" type="submit">Отозвать отклик</button>
+            </form>
+        </li>
+        {% empty %}
+        <li class="panel empty-state">
+            <p>У вас пока нет откликов.</p>
+            <a class="button button-primary" href="{% url 'catalog-home' %}#results">Посмотреть вакансии</a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
