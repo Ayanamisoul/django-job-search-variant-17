@@ -6,6 +6,12 @@ from rest_framework import serializers
 from .models import Application, Vacancy
 
 
+class SalaryCeilingSerializer(serializers.Serializer):
+    """Validate a salary cap taken directly from query parameters."""
+
+    salary_max = serializers.IntegerField(min_value=0, max_value=2147483647)
+
+
 class VacancySerializer(serializers.ModelSerializer):
     """Describe a vacancy with the publisher's name."""
 
