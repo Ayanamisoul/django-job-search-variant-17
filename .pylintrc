@@ -1,0 +1,11 @@
+[MAIN]
+load-plugins=pylint_django
+django-settings-module=jobsearch.settings
+ignore=migrations
+fail-under=9.0
+
+[FORMAT]
+max-line-length=120
+
+[DESIGN]
+max-parents=10

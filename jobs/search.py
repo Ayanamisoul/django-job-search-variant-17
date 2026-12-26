@@ -3,7 +3,8 @@
 from django.db.models.lookups import IContains
 
 
-class UnicodeIContains(IContains):
+# Django's Combinable deliberately rejects Python bitwise operators on lookups.
+class UnicodeIContains(IContains):  # pylint: disable=abstract-method
     """Apply Python's Unicode case folding to both sides of SQLite LIKE."""
 
     def as_sqlite(self, compiler, connection):
@@ -14,7 +15,7 @@ class UnicodeIContains(IContains):
         return f"CASEFOLD({left}) {pattern}", (*left_params, *right_params)
 
 
-def register_sqlite_casefold(sender, connection, **kwargs):
+def register_sqlite_casefold(connection, **kwargs):
     """Provide CASEFOLD to ORM queries on every SQLite connection."""
     if connection.vendor == "sqlite":
         connection.connection.create_function("CASEFOLD", 1, str.casefold, deterministic=True)

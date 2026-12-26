@@ -23,7 +23,7 @@ class VacancyResource(resources.ModelResource):
     salary = fields.Field(attribute="salary", column_name="Зарплата, ₽", widget=widgets.IntegerWidget())
     status = fields.Field(column_name="Статус")
 
-    class Meta:
+    class Meta:  # pylint: disable=too-few-public-methods
         """Set the column order and the name displayed on the export form."""
 
         model = Vacancy
@@ -48,7 +48,7 @@ class RemoteRecruitingResource(VacancyResource):
     )
     work_format = fields.Field(column_name="Формат работы")
 
-    class Meta(VacancyResource.Meta):
+    class Meta(VacancyResource.Meta):  # pylint: disable=too-few-public-methods
         """Add the columns recruiters need for outreach."""
 
         fields = (*VacancyResource.Meta.fields, "experience", "work_format")

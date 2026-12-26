@@ -44,7 +44,7 @@ class VacancyViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         permission_classes=(permissions.IsAuthenticated,),
         serializer_class=ApplicationSerializer,
     )
-    def create_applications(self, request, pk=None):
+    def create_applications(self, request, **kwargs):
         """Create an application for the vacancy in the URL."""
         vacancy = self.get_object()
         data = request.data
