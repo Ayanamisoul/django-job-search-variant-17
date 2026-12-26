@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 
 class Company(models.Model):
@@ -31,6 +32,7 @@ class Vacancy(models.Model):
     salary = models.PositiveIntegerField("зарплата, ₽")
     closed = models.BooleanField("закрыта", default=False)
     experience_years = models.SmallIntegerField("опыт, лет", default=0)
+    history = HistoricalRecords()
 
     class Meta:
         """Order identically titled vacancies by their primary keys."""
