@@ -17,10 +17,12 @@ class VacancyXLSX(XLSX):
 class VacancyResource(resources.ModelResource):
     """Export the current catalog selection with Russian headers."""
 
-    id = fields.Field(attribute="id", column_name="ID", widget=widgets.IntegerWidget())
+    id = fields.Field(attribute="id", column_name="ID", widget=widgets.IntegerWidget(coerce_to_string=False))
     company = fields.Field(column_name="Компания")
     title = fields.Field(attribute="title", column_name="Должность")
-    salary = fields.Field(attribute="salary", column_name="Зарплата, ₽", widget=widgets.IntegerWidget())
+    salary = fields.Field(
+        attribute="salary", column_name="Зарплата, ₽", widget=widgets.IntegerWidget(coerce_to_string=False),
+    )
     status = fields.Field(column_name="Статус")
 
     class Meta:  # pylint: disable=too-few-public-methods
@@ -44,7 +46,9 @@ class RemoteRecruitingResource(VacancyResource):
     """Provide an outreach list of current remote vacancies."""
 
     experience = fields.Field(
-        attribute="experience_years", column_name="Опыт, лет", widget=widgets.IntegerWidget(),
+        attribute="experience_years",
+        column_name="Опыт, лет",
+        widget=widgets.IntegerWidget(coerce_to_string=False),
     )
     work_format = fields.Field(column_name="Формат работы")
 

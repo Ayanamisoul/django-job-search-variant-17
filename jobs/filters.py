@@ -1,8 +1,15 @@
 """Typed query parameters for filtering vacancy lists."""
 
+from django import forms
 from django_filters import rest_framework as filters
 
 from .models import Vacancy
+
+
+class SalaryCeilingForm(forms.Form):
+    """Validate the standalone salary_max query parameter."""
+
+    salary_max = forms.IntegerField(min_value=0, max_value=2147483647)
 
 
 class VacancyFilter(filters.FilterSet):

@@ -6,13 +6,14 @@ from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
-from .filters import VacancyFilter
+from .filters import SalaryCeilingForm, VacancyFilter
 from .models import Application, Company, Vacancy
 from .pagination import VacancyPagination
-from .serializers import ApplicationSerializer, SalaryCeilingSerializer, VacancySerializer
+from .serializers import ApplicationSerializer, VacancySerializer
 
 
 class VacancyViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
@@ -46,9 +47,10 @@ class VacancyViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     @action(detail=False, url_path="salary-ceiling")
     def salary_ceiling(self, request, *args, **kwargs):
         """Read and validate the salary_max query parameter explicitly."""
-        limits = SalaryCeilingSerializer(data=request.query_params)
-        limits.is_valid(raise_exception=True)
-        queryset = self.get_queryset().filter(salary__lte=limits.validated_data["salary_max"])
+        limits = SalaryCeilingForm(request.query_params)
+        if not limits.is_valid():
+            raise ValidationError(limits.errors)
+        queryset = self.get_queryset().filter(salary__lte=limits.cleaned_data["salary_max"])
         page = self.paginate_queryset(self.filter_queryset(queryset))
         serializer = self.get_serializer(page, many=True)
         return self.get_paginated_response(serializer.data)
