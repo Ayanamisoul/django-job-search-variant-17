@@ -31,7 +31,7 @@ class Vacancy(models.Model):
     remote = models.BooleanField("удалённая работа", default=False)
     salary = models.PositiveIntegerField("зарплата, ₽")
     closed = models.BooleanField("закрыта", default=False)
-    experience_years = models.SmallIntegerField("опыт, лет", default=0)
+    experience_years = models.PositiveSmallIntegerField("опыт, лет", default=0)
     history = HistoricalRecords()
 
     class Meta:

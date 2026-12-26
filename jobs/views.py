@@ -11,8 +11,8 @@ from .pagination import VacancyPagination
 from .serializers import ApplicationSerializer, VacancySerializer
 
 
-class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
-    """Allow visitors to browse the catalog."""
+class VacancyViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+    """Allow everyone to browse and authorized staff to publish vacancy cards."""
 
     queryset = Vacancy.objects.select_related("company")
     serializer_class = VacancySerializer
@@ -22,6 +22,12 @@ class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_class = VacancyFilter
     search_fields = ("title",)
     lookup_value_regex = r"[0-9]+"
+
+    def get_permissions(self):
+        """Require staff status and the add_vacancy permission for publication."""
+        if self.action == "create":
+            return [permissions.IsAdminUser(), permissions.DjangoModelPermissions()]
+        return super().get_permissions()
 
     @action(detail=False)
     def remote(self, request, *args, **kwargs):

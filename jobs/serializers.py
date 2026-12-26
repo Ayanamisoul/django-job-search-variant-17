@@ -35,6 +35,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     def validate_vacancy(self, vacancy):
         """Check the vacancy by primary key for the current applicant."""
+        if vacancy.closed:
+            raise serializers.ValidationError("На закрытую вакансию откликнуться нельзя.")
         owner = self.context["request"].user
         if Application.objects.filter(vacancy=vacancy, owner=owner).exists():
             raise serializers.ValidationError(self.duplicate_message)
