@@ -2,6 +2,7 @@
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, permissions, viewsets
+from rest_framework.filters import SearchFilter
 
 from .filters import VacancyFilter
 from .models import Application, Vacancy
@@ -16,8 +17,9 @@ class VacancyViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = VacancySerializer
     permission_classes = (permissions.AllowAny,)
     pagination_class = VacancyPagination
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (DjangoFilterBackend, SearchFilter)
     filterset_class = VacancyFilter
+    search_fields = ("title",)
     lookup_value_regex = r"[0-9]+"
 
 

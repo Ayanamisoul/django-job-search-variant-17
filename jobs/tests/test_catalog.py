@@ -38,3 +38,14 @@ class CatalogTests(APITestCase):
         self.assertEqual(len(second["results"]), 1)
         keys = [item["id"] for item in first["results"] + second["results"]]
         self.assertEqual(keys, [vacancy.pk for vacancy in self.vacancies])
+
+    def test_case_insensitive_cyrillic_search(self):
+        """A partial lowercase search finds a capitalized Cyrillic title."""
+        vacancy = self.vacancies[0]
+        vacancy.title = "Аналитик данных"
+        vacancy.save(update_fields=["title"])
+        response = self.client.get(self.url, {"search": "аналит"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.data["results"]], [vacancy.pk])
+        literal = self.client.get(self.url, {"search": "%"})
+        self.assertEqual(literal.data["results"], [])
