@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${JOBSEARCH_PORT:-8000}:8000"
+    command:
+      - sh
+      - -c
+      - python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload
+    volumes:
+      - jobsearch_data:/data
+
+volumes:
+  jobsearch_data:
