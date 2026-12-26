@@ -6,7 +6,7 @@ from import_export.admin import ExportMixin
 from simple_history.admin import SimpleHistoryAdmin
 
 from .models import Application, Company, Vacancy
-from .resources import VacancyResource, VacancyXLSX
+from .resources import RemoteRecruitingResource, VacancyResource, VacancyXLSX
 
 
 admin.site.site_header = "Сервис поиска работы"
@@ -35,7 +35,7 @@ class VacancyAdmin(ExportMixin, SimpleHistoryAdmin):
     """Make changes to vacancies traceable from the change form."""
 
     history_list_display = ("salary", "closed", "experience_years")
-    resource_classes = (VacancyResource,)
+    resource_classes = (VacancyResource, RemoteRecruitingResource)
     formats = (VacancyXLSX,)
     list_display = (
         "title", "company", "salary", "remote", "closed", "experience_years", "application_count",
