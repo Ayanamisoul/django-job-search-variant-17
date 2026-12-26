@@ -61,6 +61,9 @@ class Application(models.Model):
         """Show the newest applications first."""
 
         ordering = ("-id",)
+        constraints = [
+            models.UniqueConstraint(fields=("vacancy", "owner"), name="unique_vacancy_owner"),
+        ]
         verbose_name = "отклик"
         verbose_name_plural = "отклики"
 
