@@ -44,6 +44,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         """Translate a concurrent duplicate rejected by the database into HTTP 400."""
+        validated_data["owner"] = self.context["request"].user
         try:
             with transaction.atomic():
                 return super().create(validated_data)

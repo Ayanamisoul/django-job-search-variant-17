@@ -85,3 +85,25 @@ class ApplicationTests(APITestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Application.objects.create(vacancy=self.first, owner=self.anna, cover_letter="Второй")
         self.assertEqual(Application.objects.get().cover_letter, "Первый")
+
+    def test_action_and_collection_share_permissions_and_validation(self):
+        """Both endpoints reject guests, duplicates and closed vacancies."""
+        action_url = reverse("vacancy-create-applications", args=[self.first.pk])
+        payload = {"cover_letter": "Готов обсудить проект", "vacancy": self.second.pk}
+        self.assertEqual(self.submit(self.first).status_code, 403)
+        self.assertEqual(self.client.post(action_url, payload, format="json").status_code, 403)
+        self.client.force_login(self.anna)
+        created = self.client.post(action_url, payload, format="json")
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(Application.objects.get().vacancy, self.first)
+        self.assertEqual(Application.objects.get().owner, self.anna)
+        duplicate = self.client.post(action_url, payload, format="json")
+        self.assertEqual(duplicate.status_code, 400)
+        self.assertEqual(duplicate.data, self.submit(self.first).data)
+        self.second.closed = True
+        self.second.save(update_fields=["closed"])
+        closed_url = reverse("vacancy-create-applications", args=[self.second.pk])
+        closed = self.client.post(closed_url, payload, format="json")
+        self.assertEqual(closed.status_code, 400)
+        self.assertEqual(closed.data, self.submit(self.second).data)
+        self.assertEqual(Application.objects.count(), 1)

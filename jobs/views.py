@@ -1,9 +1,12 @@
 """DRF endpoints for vacancies and personal applications."""
 
+from collections.abc import Mapping
+
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import mixins, permissions, viewsets
+from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
+from rest_framework.response import Response
 
 from .filters import VacancyFilter
 from .models import Application, Vacancy
@@ -34,6 +37,24 @@ class VacancyViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         """List open remote vacancies with the catalog's filters and pagination."""
         return self.list(request, *args, **kwargs)
 
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="create-applications",
+        permission_classes=(permissions.IsAuthenticated,),
+        serializer_class=ApplicationSerializer,
+    )
+    def create_applications(self, request, pk=None):
+        """Create an application for the vacancy in the URL."""
+        vacancy = self.get_object()
+        data = request.data
+        if isinstance(data, Mapping):
+            data = {**data, "vacancy": vacancy.pk}
+        serializer = self.get_serializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
     def get_queryset(self):
         """Narrow the remote collection before applying user-supplied filters."""
         queryset = super().get_queryset()
@@ -52,9 +73,5 @@ class ApplicationViewSet(
     lookup_value_regex = r"[0-9]+"
 
     def get_queryset(self):
-        """Use the authenticated user's reverse relationship."""
+        """Select only records belonging to the authenticated user."""
         return Application.objects.filter(owner=self.request.user)
-
-    def perform_create(self, serializer):
-        """Use the current session to set the owner."""
-        serializer.save(owner=self.request.user)
